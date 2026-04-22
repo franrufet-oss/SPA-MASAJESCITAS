@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Abrazos del Alma</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,sans-serif;background:#fdf8f3;color:#3d3530;max-width:420px;margin:0 auto;min-height:100vh}
+.header{background:#fff;border-bottom:1px solid #e8e0d8;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.header h1{font-size:16px;font-weight:600}
+.header p{font-size:11px;color:#8a7d75;margin-top:1px}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.chip-green{background:#e8f0e9;color:#7a9e7e}
+.chip-purple{background:#eceaf5;color:#7a6a9e}
+.chip-amber{background:#f5ede4;color:#c4956a}
+.chip-red{background:#fdecea;color:#c0392b}
+.chip-blue{background:#e8f0f5;color:#4a7a9b}
+.chip-gray{background:#f0ece8;color:#7a6a5f}
+.page{padding:12px 14px 80px;min-height:80vh}
+.card{background:#fff;border-radius:12px;border:1px solid #e8e0d8;padding:12px 14px;margin-bottom:10px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{border-radius:12px;padding:12px 14px}
+.stat label{font-size:12px;font-weight:500;display:block;margin-bottom:2px}
+.stat span{font-size:22px;font-weight:600}
+.section-title{font-size:12px;font-weight:600;color:#8a7d75;margin-bottom:8px;letter-spacing:.4px}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #e8e0d8;font-size:14px;background:#faf7f4;color:#3d3530;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7a9e7e}
+label.lbl{font-size:12px;font-weight:500;color:#8a7d75;display:block;margin-bottom:4px}
+.form-group{margin-bottom:12px}
+.btn{border:none;border-radius:8px;padding:10px 18px;cursor:pointer;font-size:14px;font-weight:500;font-family:inherit}
+.btn-primary{background:#7a9e7e;color:#fff}
+.btn-outline{background:none;color:#7a9e7e;border:1.5px solid #7a9e7e}
+.btn-danger{background:none;color:#c0392b;border:1.5px solid #c0392b}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+.nav{display:flex;background:#fff;border-top:1px solid #e8e0d8;position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:0 auto;z-index:10}
+.nav button{flex:1;padding:10px 4px 8px;border:none;background:none;cursor:pointer;font-size:10px;color:#8a7d75;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.nav button.active{color:#7a9e7e;font-weight:600}
+.fab{position:fixed;bottom:68px;right:20px;width:50px;height:50px;border-radius:25px;background:#7a9e7e;color:#fff;border:none;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:9}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px 16px 32px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto}
+.modal h2{font-size:17px;font-weight:600;margin-bottom:16px}
+.hidden{display:none}
+.badge-tipo{display:inline-block;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:500;margin-bottom:4px}
+.badge-masaje{background:#e8f0e9;color:#4a7a5e}
+.badge-capilar{background:#eceaf5;color:#7a6a9e}
+.badge-corporal{background:#f5ede4;color:#a06a3a}
+.badge-otro{background:#f0ece8;color:#7a6a5f}
+/* Calendario mensual */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav button{background:none;border:1px solid #e8e0d8;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:16px;color:#3d3530}
+.cal-nav span{font-weight:600;font-size:15px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px}
+.cal-dow{text-align:center;font-size:11px;font-weight:600;color:#8a7d75;padding:4px 0}
+.cal-day{text-align:center;padding:6px 2px;border-radius:8px;cursor:pointer;font-size:13px;position:relative;min-height:38px}
+.cal-day:hover{background:#f5f0eb}
+.cal-day.today{background:#e8f0e9;font-weight:700;color:#4a7a5e}
+.cal-day.selected{background:#7a9e7e;color:#fff;font-weight:700}
+.cal-day.selected .dot{background:#fff}
+.cal-day.other-month{color:#c8c0b8}
+.dot{width:5px;height:5px;border-radius:50%;background:#7a9e7e;margin:2px auto 0}
+/* Tabs en modal */
+.modal-tabs{display:flex;border-bottom:1px solid #e8e0d8;margin-bottom:16px}
+.modal-tab{flex:1;padding:8px;text-align:center;font-size:13px;cursor:pointer;color:#8a7d75;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent}
+.modal-tab.active{color:#7a9e7e;border-bottom:2px solid #7a9e7e;font-weight:600}
+/* Pago */
+.pago-opts{display:flex;gap:8px;margin-top:4px}
+.pago-opt{flex:1;padding:10px 6px;border:1.5px solid #e8e0d8;border-radius:10px;text-align:center;cursor:pointer;font-size:12px;font-weight:500;color:#8a7d75;background:#faf7f4;font-family:inherit}
+.pago-opt.selected{border-color:#7a9e7e;background:#e8f0e9;color:#4a7a5e}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🌿 Abrazos del Alma</h1>
+    <p id="hoy-label"></p>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span id="save-indicator" style="font-size:11px;color:#8a7d75;display:none">Guardando…</span>
+    <span class="chip chip-green" id="header-count">0 hoy</span>
+  </div>
+</div>
+
+<div id="page-inicio" class="page"></div>
+<div id="page-calendario" class="page hidden"></div>
+<div id="page-clientes" class="page hidden"></div>
+<div id="page-resumen" class="page hidden"></div>
+
+<button class="fab" id="fab">+</button>
+
+<!-- Modal cita -->
+<div id="modal-cita" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchModalTab('datos')">📋 Datos</button>
+      <button class="modal-tab" onclick="switchModalTab('pago')">💳 Pago</button>
+      <button class="modal-tab" onclick="switchModalTab('notas')">📝 Notas</button>
+    </div>
+    <!-- Tab datos -->
+    <div id="mtab-datos">
+      <div class="form-group"><label class="lbl">Nombre del cliente</label><input id="f-nombre" type="text" placeholder="Nombre completo"></div>
+      <div class="form-group"><label class="lbl">Teléfono</label><input id="f-tel" type="tel" placeholder="6XX XXX XXX"></div>
+      <div class="form-group"><label class="lbl">Fecha</label><input id="f-fecha" type="date"></div>
+      <div class="form-group"><label class="lbl">Hora</label><select id="f-hora"></select></div>
+      <div class="form-group"><label class="lbl">Servicio</label><select id="f-servicio" onchange="actualizarCommission()"></select></div>
+      <div id="f-commission" class="hidden" style="background:#f5f0ff;border-radius:8px;padding:10px 12px;margin-bottom:4px;font-size:13px"></div>
+    </div>
+    <!-- Tab pago -->
+    <div id="mtab-pago" class="hidden">
+      <div class="form-group">
+        <label class="lbl">Forma de pago</label>
+        <div class="pago-opts">
+          <button class="pago-opt" id="pago-efectivo" onclick="selPago('efectivo')">💵 Efectivo</button>
+          <button class="pago-opt" id="pago-tarjeta" onclick="selPago('tarjeta')">💳 Tarjeta</button>
+          <button class="pago-opt" id="pago-bizum" onclick="selPago('bizum')">📱 Bizum</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px">
+        <label class="lbl">Estado del pago</label>
+        <select id="f-estadopago">
+          <option value="pendiente">Pendiente</option>
+          <option value="pagado">Pagado</option>
+        </select>
+      </div>
+    </div>
+    <!-- Tab notas -->
+    <div id="mtab-notas" class="hidden">
+      <div class="form-group"><label class="lbl">Nota de la cita</label><textarea id="f-nota" rows="4" style="resize:none" placeholder="Observaciones, preferencias..."></textarea></div>
+    </div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-danger hidden" id="btn-eliminar">Eliminar</button>
+      <button class="btn btn-primary" onclick="guardarCita()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal cliente -->
+<div id="modal-cliente" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchClienteTab('info')">👤 Info</button>
+      <button class="modal-tab" onclick="switchClienteTab('pago')">💳 Pago</button>
+      <button class="modal-tab" onclick="switchClienteTab('notas')">📝 Notas</button>
+    </div>
+    <div id="ctab-info">
+      <div class="form-group"><label class="lbl">Nombre</label><input id="ck-nombre" type="text" placeholder="Nombre completo"></div>
+      <div class="form-group"><label class="lbl">Teléfono</label><input id="ck-tel" type="tel" placeholder="6XX XXX XXX"></div>
+      <div class="form-group"><label class="lbl">Email</label><input id="ck-email" type="email" placeholder="email@ejemplo.com"></div>
+    </div>
+    <div id="ctab-pago" class="hidden">
+      <div class="form-group">
+        <label class="lbl">Forma de pago habitual</label>
+        <div class="pago-opts">
+          <button class="pago-opt" id="ck-pago-efectivo" onclick="selPagoCliente('efectivo')">💵 Efectivo</button>
+          <button class="pago-opt" id="ck-pago-tarjeta" onclick="selPagoCliente('tarjeta')">💳 Tarjeta</button>
+          <button class="pago-opt" id="ck-pago-bizum" onclick="selPagoCliente('bizum')">📱 Bizum</button>
+        </div>
+      </div>
+    </div>
+    <div id="ctab-notas" class="hidden">
+      <div class="form-group"><label class="lbl">Nota del cliente</label><textarea id="ck-nota" rows="4" style="resize:none" placeholder="Alergias, preferencias..."></textarea></div>
+    </div>
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="cerrarModalCliente()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button onclick="setTab('inicio')" id="nav-inicio" class="active">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio
+  </button>
+  <button onclick="setTab('calendario')" id="nav-calendario">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendario
+  </button>
+  <button onclick="setTab('clientes')" id="nav-clientes">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clientes
+  </button>
+  <button onclick="setTab('resumen')" id="nav-resumen">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>Resumen
+  </button>
+</nav>
+
+<script>
+const SERVICIOS=[
+  {id:1,nombre:"Tratamiento capilar",detalle:"60 min · Talla S",duracion:60,talla:"S",precio:45,pctA:66.67,pctB:33.33,tipo:"capilar"},
+  {id:2,nombre:"Tratamiento capilar",detalle:"60 min · Talla M",duracion:60,talla:"M",precio:50,pctA:62,pctB:38,tipo:"capilar"},
+  {id:3,nombre:"Tratamiento capilar",detalle:"60 min · Talla L",duracion:60,talla:"L",precio:55,pctA:60,pctB:40,tipo:"capilar"},
+  {id:4,nombre:"Tratamiento capilar",detalle:"90 min · Talla S",duracion:90,talla:"S",precio:60,pctA:75,pctB:25,tipo:"capilar"},
+  {id:5,nombre:"Tratamiento capilar",detalle:"90 min · Talla M",duracion:90,talla:"M",precio:65,pctA:70.77,pctB:29.23,tipo:"capilar"},
+  {id:6,nombre:"Tratamiento capilar",detalle:"90 min · Talla L",duracion:90,talla:"L",precio:70,pctA:68.57,pctB:31.43,tipo:"capilar"},
+  {id:7,nombre:"Cuatro manos",detalle:"90 min · Talla S",duracion:90,talla:"S",precio:90,pctA:50,pctB:50,tipo:"capilar"},
+  {id:8,nombre:"Cuatro manos",detalle:"90 min · Talla M",duracion:90,talla:"M",precio:95,pctA:48.42,pctB:51.58,tipo:"capilar"},
+  {id:9,nombre:"Cuatro manos",detalle:"90 min · Talla L",duracion:90,talla:"L",precio:100,pctA:48,pctB:52,tipo:"capilar"},
+  {id:10,nombre:"Descontracturante",detalle:"60 min",duracion:60,talla:"",precio:30,pctA:100,pctB:0,tipo:"masaje"},
+  {id:11,nombre:"Relajante",detalle:"60 min",duracion:60,talla:"",precio:30,pctA:100,pctB:0,tipo:"masaje"},
+  {id:12,nombre:"Anticelulítico Reductor",detalle:"60 min",duracion:60,talla:"",precio:35,pctA:100,pctB:0,tipo:"masaje"},
+  {id:13,nombre:"Anticel. + Presoterapia",detalle:"60 min",duracion:60,talla:"",precio:40,pctA:100,pctB:0,tipo:"masaje"},
+  {id:14,nombre:"Craneo-Facial",detalle:"60 min",duracion:60,talla:"",precio:30,pctA:100,pctB:0,tipo:"masaje"},
+  {id:15,nombre:"Rosaterapia",detalle:"60 min",duracion:60,talla:"",precio:45,pctA:100,pctB:0,tipo:"masaje"},
+  {id:16,nombre:"Spa Corporal",detalle:"90 min",duracion:90,talla:"",precio:50,pctA:100,pctB:0,tipo:"corporal"},
+  {id:17,nombre:"Abrazos del Alma",detalle:"90 min",duracion:90,talla:"",precio:45,pctA:100,pctB:0,tipo:"corporal"},
+  {id:18,nombre:"Elementos Sagrados",detalle:"90 min",duracion:90,talla:"",precio:45,pctA:100,pctB:0,tipo:"corporal"},
+  {id:19,nombre:"Maderoterapia",detalle:"45 min",duracion:45,talla:"",precio:40,pctA:100,pctB:0,tipo:"otro"},
+  {id:20,nombre:"Presoterapia",detalle:"30 min",duracion:30,talla:"",precio:15,pctA:100,pctB:0,tipo:"otro"},
+];
+const GRUPOS=[
+  {label:"── Tratamientos Capilares ──",ids:[1,2,3,4,5,6,7,8,9]},
+  {label:"── Masajes ──",ids:[10,11,12,13,14,15]},
+  {label:"── Tratamientos Corporales ──",ids:[16,17,18]},
+  {label:"── Otros ──",ids:[19,20]},
+];
+const TIPO_BADGE={masaje:"badge-masaje",capilar:"badge-capilar",corporal:"badge-corporal",otro:"badge-otro"};
+const TIPO_LABEL={masaje:"Masaje",capilar:"Capilar",corporal:"Corporal",otro:"Otro"};
+const PAGO_ICON={efectivo:"💵",tarjeta:"💳",bizum:"📱","":""};
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DIAS=["L","M","X","J","V","S","D"];
+
+// Horas cada 15 min de 09:00 a 20:00
+const HORAS=[];
+for(let h=9;h<=20;h++){for(let m=0;m<60;m+=15){if(h===20&&m>0)break;HORAS.push(`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`);}}
+
+function fmtHoy(){return new Date().toISOString().split("T")[0];}
+function fmtDisplay(s){const[y,mo,d]=s.split("-");return`${d}/${mo}/${y}`;}
+function getSvc(id){return SERVICIOS.find(s=>s.id==id);}
+function euroA(sv){return sv?Math.round(sv.precio*sv.pctA/100):0;}
+function euroB(sv){return sv?Math.round(sv.precio*sv.pctB/100):0;}
+function totalIngresos(l){return l.reduce((a,x)=>a+(getSvc(x.servicioId)?.precio||0),0);}
+function totalA(l){return l.reduce((a,x)=>a+euroA(getSvc(x.servicioId)),0);}
+function totalB(l){return l.reduce((a,x)=>a+euroB(getSvc(x.servicioId)),0);}
+
+let citas=[],clientes=[],tabActual="inicio",editandoId=null,editandoClienteId=null;
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let calSelectedDate=fmtHoy();
+let formPago="",formClientePago="";
+
+function cargar(){
+  try{citas=JSON.parse(localStorage.getItem("spa_citas")||"[]");}catch{citas=[];}
+  try{clientes=JSON.parse(localStorage.getItem("spa_clientes")||"[]");}catch{clientes=[];}
+}
+function guardar(){
+  localStorage.setItem("spa_citas",JSON.stringify(citas));
+  localStorage.setItem("spa_clientes",JSON.stringify(clientes));
+  const ind=document.getElementById("save-indicator");
+  ind.style.display="block";setTimeout(()=>ind.style.display="none",1000);
+}
+function nextId(arr){return arr.length===0?1:Math.max(...arr.map(x=>x.id))+1;}
+
+function setTab(t){
+  tabActual=t;
+  ["inicio","calendario","clientes","resumen"].forEach(id=>{
+    document.getElementById("page-"+id).classList.toggle("hidden",id!==t);
+    document.getElementById("nav-"+id).classList.toggle("active",id===t);
+  });
+  document.getElementById("fab").style.display=t==="resumen"?"none":"flex";
+  renderTab();
+}
+function renderTab(){
+  renderHeader();
+  if(tabActual==="inicio")     renderInicio();
+  if(tabActual==="calendario") renderCalendario();
+  if(tabActual==="clientes")   renderClientes();
+  if(tabActual==="resumen")    renderResumen();
+}
+function renderHeader(){
+  const d=new Date();
+  document.getElementById("hoy-label").textContent=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  const n=citas.filter(x=>x.fecha===fmtHoy()&&x.estado!=="cancelada").length;
+  document.getElementById("header-count").textContent=n+" hoy";
+}
+
+function citaCardHTML(c,editable=true){
+  const sv=getSvc(c.servicioId);
+  const cancelada=c.estado==="cancelada";
+  const soloA=sv&&sv.pctB===0;
+  const comisiones=soloA
+    ?`<span class="chip chip-purple">Andrea ${euroA(sv)}€</span>`
+    :`<span class="chip chip-purple">Andrea ${euroA(sv)}€</span><span class="chip chip-amber">Amparo ${euroB(sv)}€</span>`;
+  const pagoIcon=c.pago?PAGO_ICON[c.pago]||"":"";
+  const pagado=c.estadopago==="pagado";
+  return`<div class="card${editable?" cita-card":""}" ${editable?`onclick="abrirEditarCita(${c.id})"`:""}>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <span class="badge-tipo ${TIPO_BADGE[sv?.tipo||'otro']}">${TIPO_LABEL[sv?.tipo||'otro']}</span>
+        <div style="font-weight:600;font-size:15px">${c.clienteNombre}</div>
+        <div style="font-size:13px;color:#8a7d75;margin-top:1px">${sv?.nombre||""}${sv?.talla?" · Talla "+sv.talla:""}</div>
+        <div style="font-size:12px;color:#8a7d75">${sv?.detalle||""}</div>
+      </div>
+      <div style="text-align:right;min-width:52px">
+        <div style="font-weight:600;color:#7a9e7e;font-size:15px">${c.hora}</div>
+        <div style="font-size:13px;font-weight:500">${sv?.precio||0}€</div>
+        ${c.pago?`<div style="font-size:12px;color:#8a7d75">${pagoIcon} ${c.pago}</div>`:""}
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${comisiones}
+      <span class="chip ${cancelada?"chip-red":"chip-green"}">${cancelada?"Cancelada":"Confirmada"}</span>
+      ${c.estadopago?`<span class="chip ${pagado?"chip-green":"chip-amber"}">${pagado?"Pagado":"Pendiente"}</span>`:""}
+      ${editable&&!cancelada?`<button style="margin-left:auto;background:none;color:#c0392b;border:1.5px solid #c0392b;border-radius:8px;padding:3px 10px;font-size:12px;cursor:pointer" onclick="event.stopPropagation();cancelarCita(${c.id})">Cancelar</button>`:""}
+    </div>
+    ${c.nota?`<div style="margin-top:6px;font-size:12px;color:#8a7d75;font-style:italic">📝 ${c.nota}</div>`:""}
+  </div>`;
+}
+
+function renderInicio(){
+  const hoy=fmtHoy();
+  const hoyActivas=citas.filter(x=>x.fecha===hoy&&x.estado!=="cancelada");
+  const activas=citas.filter(x=>x.estado!=="cancelada");
+  document.getElementById("page-inicio").innerHTML=`
+    <div class="stat-grid">
+      <div class="stat" style="background:#e8f0e9"><label style="color:#7a9e7e">Citas hoy</label><span style="color:#7a9e7e">${hoyActivas.length}</span></div>
+      <div class="stat" style="background:#f0ece8"><label style="color:#7a6a5f">Clientes</label><span style="color:#7a6a5f">${clientes.length}</span></div>
+      <div class="stat" style="background:#f5ede4"><label style="color:#c4956a">Ingresos hoy</label><span style="color:#c4956a">${totalIngresos(hoyActivas)}€</span></div>
+      <div class="stat" style="background:#e8f0f5"><label style="color:#4a7a9b">Ingresos totales</label><span style="color:#4a7a9b">${totalIngresos(activas)}€</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title">COMISIONES HOY</div>
+      <div style="display:flex;gap:12px;margin-top:4px">
+        <div style="flex:1;background:#eceaf5;border-radius:8px;padding:10px 12px"><div style="font-size:12px;color:#7a6a9e;font-weight:500">Andrea</div><div style="font-size:20px;font-weight:600;color:#7a6a9e">${totalA(hoyActivas)}€</div></div>
+        <div style="flex:1;background:#f5ede4;border-radius:8px;padding:10px 12px"><div style="font-size:12px;color:#c4956a;font-weight:500">Amparo</div><div style="font-size:20px;font-weight:600;color:#c4956a">${totalB(hoyActivas)}€</div></div>
+      </div>
+    </div>
+    <div class="section-title">CITAS DE HOY</div>
+    ${hoyActivas.length===0?'<div style="color:#8a7d75;font-size:14px;text-align:center;padding:30px 0">No hay citas para hoy</div>':hoyActivas.sort((a,b)=>a.hora>b.hora?1:-1).map(c=>citaCardHTML(c,false)).join("")}
+  `;
+}
+
+// ── CALENDARIO MENSUAL ─────────────────────────────────────────────────────
+function renderCalendario(){
+  document.getElementById("page-calendario").innerHTML=`
+    <div class="cal-nav">
+      <button onclick="calPrev()">‹</button>
+      <span>${MESES[calMonth]} ${calYear}</span>
+      <button onclick="calNext()">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div id="cal-content"></div>
+  `;
+  renderCalGrid();
+  renderCalContent(calSelectedDate);
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendario();}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendario();}
+
+function renderCalGrid(){
+  const grid=document.getElementById("cal-grid");
+  // Cabecera días
+  DIAS.forEach(d=>{
+    const el=document.createElement("div");
+    el.className="cal-dow";el.textContent=d;grid.appendChild(el);
+  });
+  const firstDay=new Date(calYear,calMonth,1);
+  const lastDay=new Date(calYear,calMonth+1,0);
+  // Lunes=0 ... Domingo=6
+  let startDow=(firstDay.getDay()+6)%7;
+  const hoy=fmtHoy();
+  // Días mes anterior
+  for(let i=0;i<startDow;i++){
+    const d=new Date(calYear,calMonth,1-startDow+i);
+    const el=document.createElement("div");
+    el.className="cal-day other-month";el.textContent=d.getDate();grid.appendChild(el);
+  }
+  // Días del mes
+  for(let d=1;d<=lastDay.getDate();d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasCitas=citas.some(x=>x.fecha===dateStr&&x.estado!=="cancelada");
+    const el=document.createElement("div");
+    el.className="cal-day"+(dateStr===hoy?" today":"")+(dateStr===calSelectedDate?" selected":"");
+    el.innerHTML=`${d}${hasCitas?'<div class="dot"></div>':""}`;
+    el.onclick=(()=>{const ds=dateStr;return()=>selDay(ds);})();
+    grid.appendChild(el);
+  }
+  // Días mes siguiente
+  const totalCells=startDow+lastDay.getDate();
+  const remaining=(7-totalCells%7)%7;
+  for(let i=1;i<=remaining;i++){
+    const el=document.createElement("div");
+    el.className="cal-day other-month";el.textContent=i;grid.appendChild(el);
+  }
+}
+
+function selDay(dateStr){
+  calSelectedDate=dateStr;
+  // Actualizar año/mes por si se pulsa en otro mes
+  const[y,m]=dateStr.split("-");
+  calYear=parseInt(y);calMonth=parseInt(m)-1;
+  renderCalendario();
+}
+
+function renderCalContent(fecha){
+  const el=document.getElementById("cal-content");
+  if(!el)return;
+  const lista=citas.filter(x=>x.fecha===fecha).sort((a,b)=>a.hora>b.hora?1:-1);
+  const activas=lista.filter(x=>x.estado!=="cancelada");
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <div class="section-title" style="margin:0">${lista.length} cita${lista.length!==1?"s":""} — ${fmtDisplay(fecha)}</div>
+    <button class="btn btn-primary" style="padding:6px 12px;font-size:12px" onclick="abrirNuevaCita('${fecha}')">+ Nueva</button>
+  </div>`;
+  if(activas.length>0){
+    html+=`<div class="card" style="margin-bottom:10px">
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;background:#eceaf5;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#7a6a9e">Andrea</div><div style="font-size:16px;font-weight:600;color:#7a6a9e">${totalA(activas)}€</div></div>
+        <div style="flex:1;background:#f5ede4;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#c4956a">Amparo</div><div style="font-size:16px;font-weight:600;color:#c4956a">${totalB(activas)}€</div></div>
+        <div style="flex:1;background:#e8f0e9;border-radius:8px;padding:8px 10px"><div style="font-size:11px;color:#7a9e7e">Total</div><div style="font-size:16px;font-weight:600;color:#7a9e7e">${totalIngresos(activas)}€</div></div>
+      </div>
+    </div>`;
+  }
+  html+=lista.length===0?'<div style="color:#8a7d75;font-size:14px;text-align:center;padding:20px 0">Sin citas este día</div>':lista.map(c=>citaCardHTML(c)).join("");
+  el.innerHTML=html;
+}
+
+// ── CLIENTES ───────────────────────────────────────────────────────────────
+function renderClientes(){
+  let html="";
+  if(clientes.length===0)html='<div style="color:#8a7d75;font-size:14px;text-align:center;padding:30px 0">Sin clientes aún</div>';
+  clientes.forEach(cl=>{
+    const hist=citas.filter(x=>x.clienteNombre===cl.nombre);
+    const activas=hist.filter(x=>x.estado!=="cancelada");
+    const gastado=totalIngresos(activas);
+    const ultimo=hist.sort((a,b)=>b.fecha>a.fecha?1:-1)[0];
+    const pagoIcon=cl.pago?PAGO_ICON[cl.pago]||"":"";
+    html+=`<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:600;font-size:15px">${cl.nombre}</div>
+          <div style="font-size:13px;color:#8a7d75">${cl.tel}</div>
+          ${cl.email?`<div style="font-size:12px;color:#8a7d75">${cl.email}</div>`:""}
+          ${cl.pago?`<div style="font-size:12px;color:#8a7d75">${pagoIcon} ${cl.pago}</div>`:""}
+        </div>
+        <button class="btn btn-outline" style="padding:6px 12px;font-size:12px" onclick="abrirEditarCliente(${cl.id})">Editar</button>
+      </div>
+      ${cl.nota?`<div style="font-size:12px;color:#8a7d75;margin-top:4px;font-style:italic">📝 ${cl.nota}</div>`:""}
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip chip-green">${activas.length} visita${activas.length!==1?"s":""}</span>
+        ${gastado>0?`<span class="chip chip-amber">${gastado}€ acumulados</span>`:""}
+        ${ultimo?`<span style="font-size:12px;color:#8a7d75;align-self:center">Último: ${fmtDisplay(ultimo.fecha)}</span>`:""}
+      </div>
+    </div>`;
+  });
+  document.getElementById("page-clientes").innerHTML=html;
+}
+
+// ── RESUMEN ────────────────────────────────────────────────────────────────
+function renderResumen(){
+  const activas=citas.filter(x=>x.estado!=="cancelada");
+  const ti=totalIngresos(activas)||1;
+  let svcHTML="";
+  SERVICIOS.forEach(sv=>{
+    const n=activas.filter(x=>x.servicioId===sv.id).length;
+    if(n>0)svcHTML+=`<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <span class="badge-tipo ${TIPO_BADGE[sv.tipo]}" style="font-size:10px;padding:1px 6px;border-radius:10px">${TIPO_LABEL[sv.tipo]}</span>
+        <div style="font-weight:500;font-size:14px;margin-top:2px">${sv.nombre}${sv.talla?" · Talla "+sv.talla:""}</div>
+        <div style="font-size:12px;color:#8a7d75">${sv.detalle} · ${sv.precio}€</div>
+      </div>
+      <span class="chip chip-green">${n}x</span>
+    </div>`;
+  });
+  // Resumen por forma de pago
+  const porPago={efectivo:0,tarjeta:0,bizum:0,sin:0};
+  activas.forEach(x=>{const k=x.pago||"sin";if(porPago[k]!==undefined)porPago[k]++;else porPago.sin++;});
+  document.getElementById("page-resumen").innerHTML=`
+    <div class="stat-grid">
+      <div class="stat" style="background:#e8f0e9"><label style="color:#7a9e7e">Total citas</label><span style="color:#7a9e7e">${activas.length}</span></div>
+      <div class="stat" style="background:#f0ece8"><label style="color:#7a6a5f">Clientes</label><span style="color:#7a6a5f">${clientes.length}</span></div>
+      <div class="stat" style="background:#f5ede4"><label style="color:#c4956a">Ingresos totales</label><span style="color:#c4956a">${totalIngresos(activas)}€</span></div>
+      <div class="stat" style="background:#fdecea"><label style="color:#c0392b">Canceladas</label><span style="color:#c0392b">${citas.filter(x=>x.estado==="cancelada").length}</span></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="section-title">COMISIONES TOTALES</div>
+      <div style="display:flex;gap:12px;margin-top:4px">
+        <div style="flex:1;background:#eceaf5;border-radius:10px;padding:14px">
+          <div style="font-size:13px;color:#7a6a9e;font-weight:500">Andrea</div>
+          <div style="font-size:26px;font-weight:600;color:#7a6a9e">${totalA(activas)}€</div>
+          <div style="font-size:11px;color:#7a6a9e;margin-top:2px">${Math.round(totalA(activas)/ti*100)}%</div>
+        </div>
+        <div style="flex:1;background:#f5ede4;border-radius:10px;padding:14px">
+          <div style="font-size:13px;color:#c4956a;font-weight:500">Amparo</div>
+          <div style="font-size:26px;font-weight:600;color:#c4956a">${totalB(activas)}€</div>
+          <div style="font-size:11px;color:#c4956a;margin-top:2px">${Math.round(totalB(activas)/ti*100)}%</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="section-title">FORMAS DE PAGO</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+        <span class="chip chip-green">💵 Efectivo: ${porPago.efectivo}</span>
+        <span class="chip chip-blue">💳 Tarjeta: ${porPago.tarjeta}</span>
+        <span class="chip chip-amber">📱 Bizum: ${porPago.bizum}</span>
+        ${porPago.sin>0?`<span class="chip chip-gray">Sin especificar: ${porPago.sin}</span>`:""}
+      </div>
+    </div>
+    <div class="section-title">SERVICIOS REALIZADOS</div>
+    ${svcHTML||'<div style="color:#8a7d75;font-size:14px;text-align:center;padding:20px 0">Sin datos aún</div>'}
+    <div style="margin-top:20px">
+      <div class="section-title">COPIA DE SEGURIDAD</div>
+      <div class="card">
+        <div style="font-size:13px;color:#8a7d75;margin-bottom:12px">Exporta todos los datos a Excel para guardar una copia.</div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" style="flex:1;font-size:13px" onclick="exportarCitas()">📥 Exportar citas</button>
+          <button class="btn btn-outline" style="flex:1;font-size:13px" onclick="exportarClientes()">👥 Exportar clientes</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ── MODAL CITA ─────────────────────────────────────────────────────────────
+function switchModalTab(t){
+  ["datos","pago","notas"].forEach(id=>{
+    document.getElementById("mtab-"+id).classList.toggle("hidden",id!==t);
+    document.querySelectorAll(".modal-tab")[["datos","pago","notas"].indexOf(id)].classList.toggle("active",id===t);
+  });
+}
+function selPago(p){
+  formPago=p;
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("pago-"+x).classList.toggle("selected",x===p));
+}
+
+function abrirNuevaCita(fecha){
+  editandoId=null;formPago="";
+  document.getElementById("f-nombre").value="";
+  document.getElementById("f-tel").value="";
+  document.getElementById("f-fecha").value=fecha||fmtHoy();
+  document.getElementById("f-hora").value="10:00";
+  document.getElementById("f-servicio").value=10;
+  document.getElementById("f-nota").value="";
+  document.getElementById("f-estadopago").value="pendiente";
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("pago-"+x).classList.remove("selected"));
+  document.getElementById("btn-eliminar").classList.add("hidden");
+  switchModalTab("datos");
+  actualizarCommission();
+  document.getElementById("modal-cita").classList.remove("hidden");
+}
+function abrirEditarCita(id){
+  const c=citas.find(x=>x.id===id);if(!c)return;
+  editandoId=id;formPago=c.pago||"";
+  document.getElementById("f-nombre").value=c.clienteNombre;
+  document.getElementById("f-tel").value=c.clienteTel;
+  document.getElementById("f-fecha").value=c.fecha;
+  document.getElementById("f-hora").value=c.hora;
+  document.getElementById("f-servicio").value=c.servicioId;
+  document.getElementById("f-nota").value=c.nota||"";
+  document.getElementById("f-estadopago").value=c.estadopago||"pendiente";
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("pago-"+x).classList.toggle("selected",x===formPago));
+  document.getElementById("btn-eliminar").classList.remove("hidden");
+  document.getElementById("btn-eliminar").onclick=()=>{citas=citas.filter(x=>x.id!==id);guardar();cerrarModal();};
+  switchModalTab("datos");
+  actualizarCommission();
+  document.getElementById("modal-cita").classList.remove("hidden");
+}
+function actualizarCommission(){
+  const sv=getSvc(parseInt(document.getElementById("f-servicio").value));
+  const el=document.getElementById("f-commission");
+  if(sv){el.classList.remove("hidden");const soloA=sv.pctB===0;el.innerHTML=soloA?`<span style="color:#7a6a9e">Andrea: ${euroA(sv)}€ (100%)</span>`:`<span style="color:#7a6a9e">Andrea: ${euroA(sv)}€</span> &nbsp; <span style="color:#c4956a">Amparo: ${euroB(sv)}€</span>`;}
+  else el.classList.add("hidden");
+}
+function guardarCita(){
+  const nombre=document.getElementById("f-nombre").value.trim();
+  const tel=document.getElementById("f-tel").value.trim();
+  const fecha=document.getElementById("f-fecha").value;
+  const hora=document.getElementById("f-hora").value;
+  const servicioId=parseInt(document.getElementById("f-servicio").value);
+  const nota=document.getElementById("f-nota").value.trim();
+  const estadopago=document.getElementById("f-estadopago").value;
+  if(!nombre||!fecha||!hora)return;
+  const datos={clienteNombre:nombre,clienteTel:tel,fecha,hora,servicioId,nota,pago:formPago,estadopago};
+  if(editandoId){citas=citas.map(x=>x.id===editandoId?{...x,...datos}:x);}
+  else{
+    citas.push({id:nextId(citas),...datos,estado:"confirmada"});
+    if(!clientes.find(x=>x.tel===tel))clientes.push({id:nextId(clientes),nombre,tel,email:"",nota:"",pago:formPago});
+  }
+  guardar();cerrarModal();
+}
+function cancelarCita(id){citas=citas.map(x=>x.id===id?{...x,estado:"cancelada"}:x);guardar();renderTab();}
+function cerrarModal(){document.getElementById("modal-cita").classList.add("hidden");renderTab();}
+
+// ── MODAL CLIENTE ──────────────────────────────────────────────────────────
+function switchClienteTab(t){
+  ["info","pago","notas"].forEach(id=>{
+    document.getElementById("ctab-"+id).classList.toggle("hidden",id!==t);
+    document.querySelectorAll("#modal-cliente .modal-tab")[["info","pago","notas"].indexOf(id)].classList.toggle("active",id===t);
+  });
+}
+function selPagoCliente(p){
+  formClientePago=p;
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("ck-pago-"+x).classList.toggle("selected",x===p));
+}
+function abrirNuevoCliente(){
+  editandoClienteId=null;formClientePago="";
+  ["ck-nombre","ck-tel","ck-email","ck-nota"].forEach(id=>document.getElementById(id).value="");
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("ck-pago-"+x).classList.remove("selected"));
+  switchClienteTab("info");
+  document.getElementById("modal-cliente").classList.remove("hidden");
+}
+function abrirEditarCliente(id){
+  const cl=clientes.find(x=>x.id===id);if(!cl)return;
+  editandoClienteId=id;formClientePago=cl.pago||"";
+  document.getElementById("ck-nombre").value=cl.nombre;
+  document.getElementById("ck-tel").value=cl.tel;
+  document.getElementById("ck-email").value=cl.email||"";
+  document.getElementById("ck-nota").value=cl.nota||"";
+  ["efectivo","tarjeta","bizum"].forEach(x=>document.getElementById("ck-pago-"+x).classList.toggle("selected",x===formClientePago));
+  switchClienteTab("info");
+  document.getElementById("modal-cliente").classList.remove("hidden");
+}
+function guardarCliente(){
+  const nombre=document.getElementById("ck-nombre").value.trim();if(!nombre)return;
+  const tel=document.getElementById("ck-tel").value.trim();
+  const email=document.getElementById("ck-email").value.trim();
+  const nota=document.getElementById("ck-nota").value.trim();
+  if(editandoClienteId)clientes=clientes.map(x=>x.id===editandoClienteId?{...x,nombre,tel,email,nota,pago:formClientePago}:x);
+  else clientes.push({id:nextId(clientes),nombre,tel,email,nota,pago:formClientePago});
+  guardar();cerrarModalCliente();renderTab();
+}
+function cerrarModalCliente(){document.getElementById("modal-cliente").classList.add("hidden");renderTab();}
+
+// ── EXPORTAR ───────────────────────────────────────────────────────────────
+function toCSV(h,rows){const e=v=>`"${String(v??'').replace(/"/g,'""')}"`;return[h.map(e).join(','),...rows.map(r=>r.map(e).join(','))].join('\n');}
+function descargarCSV(c,n){const b=new Blob(['\uFEFF'+c],{type:'text/csv;charset=utf-8;'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+function exportarCitas(){
+  if(!citas.length){alert('No hay citas.');return;}
+  const h=['Fecha','Hora','Cliente','Teléfono','Servicio','Detalle','Precio(€)','Andrea(€)','Amparo(€)','Forma Pago','Estado Pago','Estado Cita','Nota'];
+  const rows=citas.map(c=>{const sv=getSvc(c.servicioId);return[fmtDisplay(c.fecha),c.hora,c.clienteNombre,c.clienteTel,sv?.nombre||'',sv?.detalle||'',sv?.precio||0,euroA(sv),euroB(sv),c.pago||'',c.estadopago||'',c.estado,c.nota||''];});
+  descargarCSV(toCSV(h,rows),`citas_${fmtHoy()}.csv`);
+}
+function exportarClientes(){
+  if(!clientes.length){alert('No hay clientes.');return;}
+  const h=['Nombre','Teléfono','Email','Forma Pago Habitual','Nota','Nº Visitas','Total Gastado(€)','Última Visita'];
+  const rows=clientes.map(cl=>{const hist=citas.filter(x=>x.clienteNombre===cl.nombre&&x.estado!=='cancelada');const u=hist.sort((a,b)=>b.fecha>a.fecha?1:-1)[0];return[cl.nombre,cl.tel,cl.email||'',cl.pago||'',cl.nota||'',hist.length,totalIngresos(hist),u?fmtDisplay(u.fecha):''];});
+  descargarCSV(toCSV(h,rows),`clientes_${fmtHoy()}.csv`);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+const horaEl=document.getElementById("f-hora");
+HORAS.forEach(h=>{const o=document.createElement("option");o.value=h;o.textContent=h;horaEl.appendChild(o);});
+const svcEl=document.getElementById("f-servicio");
+GRUPOS.forEach(g=>{const og=document.createElement("optgroup");og.label=g.label;g.ids.forEach(id=>{const sv=SERVICIOS.find(s=>s.id===id);const o=document.createElement("option");o.value=sv.id;o.textContent=`${sv.nombre}${sv.talla?" · T."+sv.talla:""} · ${sv.detalle} · ${sv.precio}€`;og.appendChild(o);});svcEl.appendChild(og);});
+
+document.getElementById("fab").addEventListener("click",()=>{
+  if(tabActual==="clientes")abrirNuevoCliente();
+  else abrirNuevaCita(calSelectedDate);
+});
+
+cargar();renderTab();
+</script>
+</body>
+</html>
